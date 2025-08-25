@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedSchedule - Sistema de Agendamento Médico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary: #2c6bac;
+            --secondary: #4ca1af;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --success: #28a745;
+            --danger: #dc3545;
+        }
+        
+        body {
+            background-color: #f5f7f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background-color: #235a8c;
+            border-color: #235a8c;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 0 0 20px 20px;
+            margin-bottom: 2rem;
+        }
+        
+        .time-slot {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .time-slot:hover {
+            background-color: #e9ecef;
+        }
+        
+        .time-slot.selected {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .time-slot.unavailable {
+            background-color: #f8d7da;
+            color: #721c24;
+            cursor: not-allowed;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .hero-section h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero-section p {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Barra de navegação -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="bi bi-heart-pulse-fill me-2"></i>MedSchedule
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" id="nav-home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-doctor">Área do Médico</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" id="nav-patient">Área do Paciente</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button class="btn btn-outline-primary me-2" id="login-btn">Entrar</button>
+                    <button class="btn btn-primary" id="register-btn">Cadastrar</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Conteúdo principal -->
+    <div class="container mb-5" id="main-content">
+        <!-- Página inicial -->
+        <div id="home-page">
+            <div class="hero-section text-center">
+                <div class="container">
+                    <h1 class="display-4 fw-bold">Agendamento Médico Simplificado</h1>
+                    <p class="lead">Conectamos médicos e pacientes de forma eficiente e prática</p>
+                    <div class="mt-4">
+                        <button class="btn btn-light btn-lg me-3" id="hero-doctor-btn">Sou Médico</button>
+                        <button class="btn btn-outline-light btn-lg" id="hero-patient-btn">Sou Paciente</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="bi bi-calendar-check-fill display-4 text-primary"></i>
+                            <h3 class="card-title mt-3">Agendamento Online</h3>
+                            <p class="card-text">Agende consultas de forma rápida e prática, sem complicações.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="bi bi-clock-fill display-4 text-primary"></i>
+                            <h3 class="card-title mt-3">Horários Flexíveis</h3>
+                            <p class="card-text">Médicos podem disponibilizar horários de acordo com sua disponibilidade.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 text-center">
+                        <div class="card-body">
+                            <i class="bi bi-bell-fill display-4 text-primary"></i>
+                            <h3 class="card-title mt-3">Lembretes Automáticos</h3>
+                            <p class="card-text">Notificações para não esquecer sua consulta agendada.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área do médico -->
+        <div id="doctor-page" class="d-none">
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <h2 class="mb-4">Área do Médico</h2>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-5">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Adicionar Horários Disponíveis</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="add-slot-form">
+                                <div class="mb-3">
+                                    <label for="slot-date" class="form-label">Data</label>
+                                    <input type="date" class="form-control" id="slot-date" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="start-time" class="form-label">Hora Início</label>
+                                    <input type="time" class="form-control" id="start-time" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="end-time" class="form-label">Hora Fim</label>
+                                    <input type="time" class="form-control" id="end-time" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Adicionar Horários</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Meus Horários Disponíveis</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="view-date" class="form-label">Filtrar por data</label>
+                                <input type="date" class="form-control" id="view-date">
+                            </div>
+                            <div id="doctor-slots-list">
+                                <p class="text-muted">Nenhum horário disponível cadastrado.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Agendamentos Marcados</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Hora</th>
+                                            <th>Paciente</th>
+                                            <th>Status</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="appointments-list">
+                                        <tr>
+                                            <td colspan="5" class="text-center">Nenhum agendamento encontrado.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Área do paciente -->
+        <div id="patient-page" class="d-none">
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <h2 class="mb-4">Área do Paciente</h2>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Buscar Médicos e Horários Disponíveis</h5>
+                        </div>
+                        <div class="card-body">
+                            <form id="search-form" class="row g-3">
+                                <div class="col-md-6">
+                                    <label for="specialty" class="form-label">Especialidade</label>
+                                    <select class="form-select" id="specialty">
+                                        <option value="">Todas as especialidades</option>
+                                        <option value="Cardiologia">Cardiologia</option>
+                                        <option value="Dermatologia">Dermatologia</option>
+                                        <option value="Ortopedia">Ortopedia</option>
+                                        <option value="Pediatria">Pediatria</option>
+                                        <option value="Clínica Geral">Clínica Geral</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="search-date" class="form-label">Data</label>
+                                    <input type="date" class="form-control" id="search-date">
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-primary">Buscar</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <h4 class="mb-3">Médicos Disponíveis</h4>
+                    <div id="doctors-list" class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card doctor-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Dr. Carlos Silva</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">Cardiologia</h6>
+                                    <p class="card-text">CRM: 12345/SP</p>
+                                    <button class="btn btn-sm btn-outline-primary view-slots-btn" data-doctor-id="1">Ver Horários</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card doctor-card">
+                                <div class="card-body">
+                                    <h5 class="card-title">Dra. Ana Costa</h5>
+                                    <h6 class="card-subtitle mb-2 text-muted">Dermatologia</h6>
+                                    <p class="card-text">CRM: 54321/SP</p>
+                                    <button class="btn btn-sm btn-outline-primary view-slots-btn" data-doctor-id="2">Ver Horários</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4 d-none" id="time-slots-section">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Horários Disponíveis para <span id="selected-doctor-name">[Nome do Médico]</span></h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="date-selector" class="mb-3">
+                                <label for="slot-date-filter" class="form-label">Selecione uma data:</label>
+                                <select class="form-select" id="slot-date-filter">
+                                    <option value="">Todas as datas</option>
+                                </select>
+                            </div>
+                            <div id="time-slots-container" class="d-flex flex-wrap gap-2">
+                                <!-- Horários serão carregados aqui -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">Meus Agendamentos</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Data</th>
+                                            <th>Hora</th>
+                                            <th>Médico</th>
+                                            <th>Especialidade</th>
+                                            <th>Status</th>
+                                            <th>Ações</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="patient-appointments">
+                                        <tr>
+                                            <td colspan="6" class="text-center">Nenhum agendamento encontrado.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmação de agendamento -->
+    <div class="modal fade" id="appointmentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirmar Agendamento</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Confirmar agendamento com <span id="modal-doctor-name"></span>?</p>
+                    <p>Data: <span id="modal-appointment-date"></span></p>
+                    <p>Horário: <span id="modal-appointment-time"></span></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="confirm-appointment-btn">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de login -->
+    <div class="modal fade" id="loginModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Acessar Sistema</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="login-form">
+                        <div class="mb-3">
+                            <label for="login-email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="login-email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="login-password" class="form-label">Senha</label>
+                            <input type="password" class="form-control" id="login-password" required>
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember-me">
+                            <label class="form-check-label" for="remember-me">Lembrar-me</label>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Simulação de banco de dados
+        const db = {
+            doctors: [
+                { id: 1, name: "Dr. Carlos Silva", specialty: "Cardiologia", crm: "12345/SP", email: "carlos@medschedule.com" },
+                { id: 2, name: "Dra. Ana Costa", specialty: "Dermatologia", crm: "54321/SP", email: "ana@medschedule.com" },
+                { id: 3, name: "Dr. Roberto Alves", specialty: "Ortopedia", crm: "67890/SP", email: "roberto@medschedule.com" },
+                { id: 4, name: "Dra. Juliana Santos", specialty: "Pediatria", crm: "09876/SP", email: "juliana@medschedule.com" }
+            ],
+            timeSlots: [
+                { id: 1, doctorId: 1, date: "2023-06-15", startTime: "09:00", endTime: "09:30", available: true },
+                { id: 2, doctorId: 1, date: "2023-06-15", startTime: "10:00", endTime: "10:30", available: true },
+                { id: 3, doctorId: 1, date: "2023-06-15", startTime: "11:00", endTime: "11:30", available: true },
+                { id: 4, doctorId: 2, date: "2023-06-16", startTime: "14:00", endTime: "14:30", available: true },
+                { id: 5, doctorId: 2, date: "2023-06-16", startTime: "15:00", endTime: "15:30", available: true },
+                { id: 6, doctorId: 3, date: "2023-06-17", startTime: "08:00", endTime: "08:30", available: true },
+                { id: 7, doctorId: 4, date: "2023-06-17", startTime: "13:00", endTime: "13:30", available: true }
+            ],
+            appointments: [
+                { id: 1, patientId: 1, slotId: 1, doctorId: 1, date: "2023-06-15", time: "09:00", status: "Agendado" }
+            ],
+            patients: [
+                { id: 1, name: "Maria Oliveira", email: "maria@email.com" }
+            ],
+            currentUser: null
+        };
+
+        // Elementos da interface
+        const elements = {
+            homePage: document.getElementById('home-page'),
+            doctorPage: document.getElementById('doctor-page'),
+            patientPage: document.getElementById('patient-page'),
+            navHome: document.getElementById('nav-home'),
+            navDoctor: document.getElementById('nav-doctor'),
+            navPatient: document.getElementById('nav-patient'),
+            heroDoctorBtn: document.getElementById('hero-doctor-btn'),
+            heroPatientBtn: document.getElementById('hero-patient-btn'),
+            loginBtn: document.getElementById('login-btn'),
+            registerBtn: document.getElementById('register-btn'),
+            addSlotForm: document.getElementById('add-slot-form'),
+            doctorSlotsList: document.getElementById('doctor-slots-list'),
+            appointmentsList: document.getElementById('appointments-list'),
+            searchForm: document.getElementById('search-form'),
+            doctorsList: document.getElementById('doctors-list'),
+            timeSlotsSection: document.getElementById('time-slots-section'),
+            selectedDoctorName: document.getElementById('selected-doctor-name'),
+            timeSlotsContainer: document.getElementById('time-slots-container'),
+            patientAppointments: document.getElementById('patient-appointments'),
+            appointmentModal: new bootstrap.Modal(document.getElementById('appointmentModal')),
+            loginModal: new bootstrap.Modal(document.getElementById('loginModal')),
+            confirmAppointmentBtn: document.getElementById('confirm-appointment-btn'),
+            modalDoctorName: document.getElementById('modal-doctor-name'),
+            modalAppointmentDate: document.getElementById('modal-appointment-date'),
+            modalAppointmentTime: document.getElementById('modal-appointment-time'),
+            loginForm: document.getElementById('login-form')
+        };
+
+        // Variáveis de estado
+        let currentView = 'home';
+        let selectedDoctorId = null;
+        let selectedSlot = null;
+
+        // Navegação
+        elements.navHome.addEventListener('click', () => showView('home'));
+        elements.navDoctor.addEventListener('click', () => showView('doctor'));
+        elements.navPatient.addEventListener('click', () => showView('patient'));
+        elements.heroDoctorBtn.addEventListener('click', () => showView('doctor'));
+        elements.heroPatientBtn.addEventListener('click', () => showView('patient'));
+        elements.loginBtn.addEventListener('click', () => elements.loginModal.show());
+        elements.registerBtn.addEventListener('click', () => alert('Funcionalidade de cadastro em desenvolvimento.'));
+
+        // Mostrar a view selecionada
+        function showView(view) {
+            elements.homePage.classList.add('d-none');
+            elements.doctorPage.classList.add('d-none');
+            elements.patientPage.classList.add('d-none');
+            
+            currentView = view;
+            
+            if (view === 'home') {
+                elements.homePage.classList.remove('d-none');
+            } else if (view === 'doctor') {
+                elements.doctorPage.classList.remove('d-none');
+                loadDoctorData();
+            } else if (view === 'patient') {
+                elements.patientPage.classList.remove('d-none');
+                loadPatientData();
+            }
+        }
+
+        // Carregar dados da área do médico
+        function loadDoctorData() {
+            // Simular carregamento de horários do médico
+            const doctorSlots = db.timeSlots.filter(slot => slot.doctorId === 1); // Supondo que o médico logado tem ID 1
+            
+            if (doctorSlots.length > 0) {
+                let html = '';
+                doctorSlots.forEach(slot => {
+                    html += `
+                        <div class="time-slot ${slot.available ? 'available' : 'unavailable'}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <strong>${slot.date}</strong> - ${slot.startTime} às ${slot.endTime}
+                                </div>
+                                <div>
+                                    <button class="btn btn-sm btn-danger">Remover</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                elements.doctorSlotsList.innerHTML = html;
+            } else {
+                elements.doctorSlotsList.innerHTML = '<p class="text-muted">Nenhum horário disponível cadastrado.</p>';
+            }
+            
+            // Simular carregamento de agendamentos
+            const doctorAppointments = db.appointments.filter(apt => apt.doctorId === 1);
+            
+            if (doctorAppointments.length > 0) {
+                let html = '';
+                doctorAppointments.forEach(apt => {
+                    const patient = db.patients.find(p => p.id === apt.patientId);
+                    html += `
+                        <tr>
+                            <td>${apt.date}</td>
+                            <td>${apt.time}</td>
+                            <td>${patient ? patient.name : 'N/A'}</td>
+                            <td><span class="badge bg-success">${apt.status}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">Detalhes</button>
+                                <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                elements.appointmentsList.innerHTML = html;
+            } else {
+                elements.appointmentsList.innerHTML = '<tr><td colspan="5" class="text-center">Nenhum agendamento encontrado.</td></tr>';
+            }
+        }
+
+        // Carregar dados da área do paciente
+        function loadPatientData() {
+            // Simular carregamento de médicos
+            let html = '';
+            db.doctors.forEach(doctor => {
+                html += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card doctor-card">
+                            <div class="card-body">
+                                <h5 class="card-title">${doctor.name}</h5>
+                                <h6 class="card-subtitle mb-2 text-muted">${doctor.specialty}</h6>
+                                <p class="card-text">CRM: ${doctor.crm}</p>
+                                <button class="btn btn-sm btn-outline-primary view-slots-btn" data-doctor-id="${doctor.id}">Ver Horários</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            elements.doctorsList.innerHTML = html;
+            
+            // Adicionar event listeners aos botões de ver horários
+            document.querySelectorAll('.view-slots-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    selectedDoctorId = parseInt(e.target.getAttribute('data-doctor-id'));
+                    showDoctorTimeSlots(selectedDoctorId);
+                });
+            });
+            
+            // Simular carregamento de agendamentos do paciente
+            const patientAppointments = db.appointments.filter(apt => apt.patientId === 1); // Supondo que o paciente logado tem ID 1
+            
+            if (patientAppointments.length > 0) {
+                let html = '';
+                patientAppointments.forEach(apt => {
+                    const doctor = db.doctors.find(d => d.id === apt.doctorId);
+                    html += `
+                        <tr>
+                            <td>${apt.date}</td>
+                            <td>${apt.time}</td>
+                            <td>${doctor ? doctor.name : 'N/A'}</td>
+                            <td>${doctor ? doctor.specialty : 'N/A'}</td>
+                            <td><span class="badge bg-success">${apt.status}</span></td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary">Detalhes</button>
+                                <button class="btn btn-sm btn-outline-danger">Cancelar</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+                elements.patientAppointments.innerHTML = html;
+            } else {
+                elements.patientAppointments.innerHTML = '<tr><td colspan="6" class="text-center">Nenhum agendamento encontrado.</td></tr>';
+            }
+        }
+
+        // Mostrar horários disponíveis de um médico
+        function showDoctorTimeSlots(doctorId) {
+            const doctor = db.doctors.find(d => d.id === doctorId);
+            if (!doctor) return;
+            
+            elements.selectedDoctorName.textContent = doctor.name;
+            elements.timeSlotsSection.classList.remove('d-none');
+            
+            // Filtrar horários disponíveis para este médico
+            const availableSlots = db.timeSlots.filter(slot => 
+                slot.doctorId === doctorId && slot.available
+            );
+            
+            // Agrupar horários por data
+            const dates = [...new Set(availableSlots.map(slot => slot.date))];
+            
+            // Preencher seletor de datas
+            let dateOptions = '<option value="">Todas as datas</option>';
+            dates.forEach(date => {
+                dateOptions += `<option value="${date}">${formatDate(date)}</option>`;
+            });
+            document.getElementById('slot-date-filter').innerHTML = dateOptions;
+            
+            // Mostrar todos os horários inicialmente
+            renderTimeSlots(availableSlots);
+            
+            // Adicionar listener para filtrar por data
+            document.getElementById('slot-date-filter').addEventListener('change', (e) => {
+                const selectedDate = e.target.value;
+                if (selectedDate) {
+                    const filteredSlots = availableSlots.filter(slot => slot.date === selectedDate);
+                    renderTimeSlots(filteredSlots);
+                } else {
+                    renderTimeSlots(availableSlots);
+                }
+            });
+        }
+
+        // Renderizar os horários disponíveis
+        function renderTimeSlots(slots) {
+            if (slots.length === 0) {
+                elements.timeSlotsContainer.innerHTML = '<p class="text-muted">Nenhum horário disponível para a data selecionada.</p>';
+                return;
+            }
+            
+            let html = '';
+            slots.forEach(slot => {
+                html += `
+                    <div class="time-slot available" data-slot-id="${slot.id}">
+                        ${formatDate(slot.date)} - ${slot.startTime} às ${slot.endTime}
+                    </div>
+                `;
+            });
+            elements.timeSlotsContainer.innerHTML = html;
+            
+            // Adicionar event listeners aos horários
+            document.querySelectorAll('.time-slot.available').forEach(slotEl => {
+                slotEl.addEventListener('click', (e) => {
+                    // Remover seleção anterior
+                    document.querySelectorAll('.time-slot.selected').forEach(el => {
+                        el.classList.remove('selected');
+                    });
+                    
+                    // Selecionar este horário
+                    e.target.classList.add('selected');
+                    
+                    // Armazenar slot selecionado
+                    selectedSlot = parseInt(e.target.getAttribute('data-slot-id'));
+                    
+                    // Preparar modal de confirmação
+                    const slot = db.timeSlots.find(s => s.id === selectedSlot);
+                    const doctor = db.doctors.find(d => d.id === slot.doctorId);
+                    
+                    elements.modalDoctorName.textContent = doctor.name;
+                    elements.modalAppointmentDate.textContent = formatDate(slot.date);
+                    elements.modalAppointmentTime.textContent = `${slot.startTime} às ${slot.endTime}`;
+                    
+                    // Mostrar modal
+                    elements.appointmentModal.show();
+                });
+            });
+        }
+
+        // Formatar data para exibição
+        function formatDate(dateString) {
+            const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('pt-BR', options);
+        }
+
+        // Adicionar horários (médico)
+        elements.addSlotForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const date = document.getElementById('slot-date').value;
+            const startTime = document.getElementById('start-time').value;
+            const endTime = document.getElementById('end-time').value;
+            
+            if (!date || !startTime || !endTime) {
+                alert('Por favor, preencha todos os campos.');
+                return;
+            }
+            
+            // Simular adição de horário
+            const newSlot = {
+                id: db.timeSlots.length + 1,
+                doctorId: 1, // ID do médico logado
+                date: date,
+                startTime: startTime,
+                endTime: endTime,
+                available: true
+            };
+            
+            db.timeSlots.push(newSlot);
+            alert('Horário adicionado com sucesso!');
+            elements.addSlotForm.reset();
+            loadDoctorData();
+        });
+
+        // Confirmar agendamento (paciente)
+        elements.confirmAppointmentBtn.addEventListener('click', () => {
+            if (!selectedSlot) return;
+            
+            // Simular criação de agendamento
+            const slot = db.timeSlots.find(s => s.id === selectedSlot);
+            if (!slot) return;
+            
+            // Verificar se o horário ainda está disponível
+            if (!slot.available) {
+                alert('Desculpe, este horário não está mais disponível.');
+                elements.appointmentModal.hide();
+                return;
+            }
+            
+            // Marcar horário como indisponível
+            slot.available = false;
+            
+            // Criar agendamento
+            const newAppointment = {
+                id: db.appointments.length + 1,
+                patientId: 1, // ID do paciente logado
+                slotId: slot.id,
+                doctorId: slot.doctorId,
+                date: slot.date,
+                time: slot.startTime,
+                status: 'Agendado'
+            };
+            
+            db.appointments.push(newAppointment);
+            
+            alert('Agendamento realizado com sucesso!');
+            elements.appointmentModal.hide();
+            loadPatientData();
+        });
+
+        // Simular login
+        elements.loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            
+            // Simulação simples de login
+            if (email && password) {
+                elements.loginModal.hide();
+                alert('Login realizado com sucesso!');
+                
+                // Habilitar funcionalidades adicionais após login
+                elements.addSlotForm.querySelector('button').disabled = false;
+                document.querySelectorAll('.view-slots-btn').forEach(btn => {
+                    btn.disabled = false;
+                });
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', () => {
+            // Desabilitar funcionalidades que requerem login
+            elements.addSlotForm.querySelector('button').disabled = true;
+            
+            // Adicionar data mínima para os campos de data (hoje)
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('slot-date').setAttribute('min', today);
+            document.getElementById('view-date').setAttribute('min', today);
+            document.getElementById('search-date').setAttribute('min', today);
+            
+            // Inicializar com a view home
+            showView('home');
+        });
+    </script>
+</body>
+</html>
